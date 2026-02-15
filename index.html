@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Semakan e-RPH 2026 | SMK SELIRIK</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --maroon: #4a0404;
+            --gold: #ffd700;
+        }
+
+        body {
+            background-color: var(--maroon);
+            font-family: 'Poppins', sans-serif;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-section {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 100%);
+            border-bottom: 3px solid var(--gold);
+        }
+
+        .school-logo {
+            width: 110px;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.3));
+        }
+
+        .search-container {
+            max-width: 550px;
+            margin: -30px auto 40px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            color: #333;
+        }
+
+        .btn-check {
+            background-color: var(--maroon);
+            color: white;
+            font-weight: 600;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            transition: 0.3s;
+        }
+
+        .btn-check:hover {
+            background-color: #6d0606;
+            color: white;
+        }
+
+        .result-card {
+            background: #ffffff;
+            color: #333;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 50px;
+            display: none; /* Hidden by default */
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .teacher-profile-img {
+            width: 160px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 4px solid var(--maroon);
+            margin-bottom: 15px;
+        }
+
+        .jawatan-bold {
+            font-weight: 800;
+            color: var(--maroon);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        .stats-box {
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stats-val {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--maroon);
+        }
+
+        .table-rph {
+            font-size: 0.85rem;
+        }
+
+        .table-rph thead {
+            background-color: var(--maroon);
+            color: white;
+        }
+
+        .badge-status {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .status-hantar { background: #d1e7dd; color: #0f5132; }
+        .status-tiada { background: #f8d7da; color: #842029; }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 25px;
+            background: rgba(0,0,0,0.2);
+            font-size: 0.85rem;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+            .result-card { display: block !important; box-shadow: none !important; margin: 0; padding: 0; }
+            .header-section { color: black !important; border-bottom: 2px solid black; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-section no-print">
+        <img id="logoSekolah" src="" alt="Logo" class="school-logo">
+        <h1 class="fw-bold">SMK SELIRIK</h1>
+        <p class="fs-4">Portal Semakan Rekod Penghantaran e-RPH 2026</p>
+    </div>
+
+    <div class="container">
+        <div class="search-container no-print">
+            <h5 class="text-center mb-4 fw-bold">Semakan Guru</h5>
+            <div class="mb-3">
+                <label class="form-label small fw-bold">No. Kad Pengenalan (Tanpa '-')</label>
+                <input type="text" id="icInput" class="form-control form-control-lg" placeholder="Contoh: 850101135566">
+            </div>
+            <button class="btn btn-check" onclick="cariRekod()">
+                <i class="fa-solid fa-magnifying-glass me-2"></i> SEMAK REKOD
+            </button>
+            <div id="loader" class="text-center mt-3" style="display:none;">
+                <div class="spinner-border spinner-border-sm text-danger" role="status"></div>
+                <span class="ms-2 small">Memuat data...</span>
+            </div>
+        </div>
+
+        <div id="resultArea" class="result-card">
+            <div id="pdfContent">
+                <div class="row align-items-center mb-4">
+                    <div class="col-md-3 text-center">
+                        <img id="profImg" src="" alt="Guru" class="teacher-profile-img shadow">
+                    </div>
+                    <div class="col-md-9">
+                        <div class="jawatan-bold" id="txtJawatan"></div>
+                        <h2 class="fw-bold mb-1" id="txtNama"></h2>
+                        <p class="text-muted mb-4">No. KP: <span id="txtIC" class="fw-bold"></span></p>
+                        
+                        <div class="row g-2">
+                            <div class="col-6 col-md-3">
+                                <div class="stats-box">
+                                    <div class="small text-muted">Hantar</div>
+                                    <div class="stats-val" id="statHantar"></div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stats-box">
+                                    <div class="small text-muted">Tidak Hantar</div>
+                                    <div class="stats-val" id="statTidak"></div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stats-box">
+                                    <div class="small text-muted">Jum. Minggu</div>
+                                    <div class="stats-val" id="statJum"></div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stats-box">
+                                    <div class="small text-muted">Peratus</div>
+                                    <div class="stats-val" id="statPeratus"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-secondary py-2 small">
+                    <i class="fa-solid fa-note-sticky me-2"></i><strong>Catatan:</strong> <span id="txtCatatan"></span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-rph text-center align-middle">
+                        <thead>
+                            <tr>
+                                <th>Minggu</th>
+                                <th>Tarikh Minggu</th>
+                                <th>Tarikh Hantar</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="action-btns no-print">
+                <button class="btn btn-dark flex-fill" onclick="window.print()">
+                    <i class="fa-solid fa-print me-2"></i> Cetak Rekod
+                </button>
+                <button class="btn btn-danger flex-fill" onclick="generatePDF()">
+                    <i class="fa-solid fa-file-pdf me-2"></i> Muat Turun Fail PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="no-print">
+        hakcipta NDJE@Selirik, Kapit 2026
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        const sheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSAfGkb0V0XOKhlyjNgHNeSTVoRO6tw8gorjTKVzJ9lqLwm_pL38utfOBJOu7yXBMszjk6m78XP_6f2/pub?gid=1853580490&single=true&output=csv';
+
+        // Konfigurasi Minggu (M, Tarikh, Col_Hantar, Col_Status)
+        const mingguConfig = [
+            [1, "01.02.2026", 6, 7],   [2, "01.02.2026", 10, 11], [3, "01.02.2026", 14, 15], [4, "08.02.2026", 18, 19],
+            [5, "15.02.2026", 22, 23], [6, "22.02.2026", 26, 27], [7, "01.03.2026", 30, 31], [8, "08.03.2026", 34, 35],
+            [9, "15.03.2026", 38, 39], [10, "22.03.2026", 42, 43], [11, "05.04.2026", 46, 47], [12, "12.04.2026", 50, 51],
+            [13, "19.04.2026", 54, 55], [14, "26.04.2026", 58, 59], [15, "03.05.2026", 62, 63], [16, "10.05.2026", 66, 67],
+            [17, "17.05.2026", 70, 71], [18, "24.05.2026", 74, 75], [19, "14.06.2026", 78, 79], [20, "21.06.2026", 82, 83],
+            [21, "28.06.2026", 86, 87], [22, "05.07.2026", 90, 91], [23, "12.07.2026", 94, 95], [24, "19.07.2026", 98, 99],
+            [25, "26.07.2026", 102, 103], [26, "02.08.2026", 106, 107], [27, "09.08.2026", 110, 111], [28, "16.08.2026", 114, 115],
+            [29, "23.08.2026", 118, 119], [30, "30.08.2026", 122, 123], [31, "13.09.2026", 126, 127], [32, "20.09.2026", 130, 131],
+            [33, "27.09.2026", 134, 135], [34, "04.10.2026", 138, 139], [35, "11.10.2026", 142, 143], [36, "18.10.2026", 146, 147],
+            [37, "25.10.2026", 150, 151], [38, "01.11.2026", 154, 155], [39, "08.11.2026", 158, 159], [40, "15.11.2026", 162, 163],
+            [41, "22.11.2026", 166, 167], [42, "29.11.2026", 170, 171], [43, "04.12.2026", 174, 175]
+        ];
+
+        window.onload = function() {
+            Papa.parse(sheetUrl, {
+                download: true,
+                complete: function(results) {
+                    document.getElementById('logoSekolah').src = results.data[0][0]; // Kolum A1
+                }
+            });
+        };
+
+        function cariRekod() {
+            const icInput = document.getElementById('icInput').value.trim();
+            if (!icInput) { alert("Sila masukkan No. KP!"); return; }
+
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('resultArea').style.display = 'none';
+
+            Papa.parse(sheetUrl, {
+                download: true,
+                complete: function(results) {
+                    document.getElementById('loader').style.display = 'none';
+                    const allData = results.data;
+                    const guru = allData.find(row => row[1] === icInput);
+
+                    if (guru) {
+                        paparHasil(guru);
+                    } else {
+                        alert("Maaf, No. KP tidak ditemui.");
+                    }
+                }
+            });
+        }
+
+        function paparHasil(row) {
+            document.getElementById('resultArea').style.display = 'block';
+            document.getElementById('txtNama').innerText = row[2]; // Kolum C
+            document.getElementById('txtIC').innerText = row[1];   // Kolum B
+            document.getElementById('txtJawatan').innerText = row[3]; // Kolum D
+            document.getElementById('profImg').src = row[4] || "https://via.placeholder.com/160x200?text=No+Image"; // Kolum E
+            
+            // Statistik
+            document.getElementById('statTidak').innerText = row[189]; // GH
+            document.getElementById('statHantar').innerText = row[190]; // GI
+            document.getElementById('statJum').innerText = row[191];    // GJ
+            document.getElementById('statPeratus').innerText = row[192]; // GK
+            document.getElementById('txtCatatan').innerText = row[193] || "Tiada"; // GL
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            mingguConfig.forEach(cfg => {
+                const tr = document.createElement('tr');
+                const status = row[cfg[3]] || '-';
+                const statusClass = status.toLowerCase().includes('hantar') ? 'status-hantar' : (status !== '-' ? 'status-tiada' : '');
+                
+                tr.innerHTML = `
+                    <td class="fw-bold">Minggu ${cfg[0]}</td>
+                    <td>${cfg[1]}</td>
+                    <td>${row[cfg[2]] || '-'}</td>
+                    <td><span class="badge-status ${statusClass}">${status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generatePDF() {
+            const element = document.getElementById('resultArea');
+            const namaGuru = document.getElementById('txtNama').innerText;
+            const opt = {
+                margin: 0.5,
+                filename: `eRPH_2026_${namaGuru}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            
+            // Sembunyikan butang tindakan sebelum jana PDF
+            document.querySelector('.action-btns').style.display = 'none';
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                document.querySelector('.action-btns').style.display = 'flex';
+            });
+        }
+    </script>
+</body>
+</html>
